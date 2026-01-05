@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Resume Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+:root {
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --bg: #f9fafb;
+  --border: #e5e7eb;
+  --text: #1f2937;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  background: white;
+  padding: 1rem 2rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.progress {
+  height: 8px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+/* ===== LAYOUT ===== */
+.container {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.section {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  cursor: grab;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-header h3 {
+  color: var(--green-dark);
+}
+
+.btn {
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: white;
+  color: var(--green);
+  border: 2px solid var(--green);
+}
+
+.btn-danger {
+  background: #ef4444;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+}
+
+textarea { resize: vertical; }
+
+/* ===== ACTION BAR ===== */
+.actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container" id="resumeContainer">
+
+  <!-- BASIC INFO -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Basic Information</h3>
+    </div>
+    <div class="form-group"><label>Full Name</label><input id="fullName"></div>
+    <div class="form-group"><label>Email</label><input id="email"></div>
+    <div class="form-group"><label>Phone</label><input id="phone"></div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Work Experience</h3>
+      <button class="btn btn-danger" onclick="removeSection(this)">Delete</button>
+    </div>
+    <input placeholder="Role">
+    <input placeholder="Company">
+    <input type="date">
+    <input type="date">
+    <textarea placeholder="Description"></textarea>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Education</h3>
+      <button class="btn btn-danger" onclick="removeSection(this)">Delete</button>
+    </div>
+    <input placeholder="Degree">
+    <input placeholder="Institution">
+    <input placeholder="Year">
+    <textarea placeholder="Description"></textarea>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Skills</h3>
+      <button class="btn btn-danger" onclick="removeSection(this)">Delete</button>
+    </div>
+    <textarea placeholder="Personal Skills (comma separated)"></textarea>
+    <textarea placeholder="Professional Skills"></textarea>
+    <textarea placeholder="Technical Skills"></textarea>
+  </div>
+
+  <!-- CERTIFICATE -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Certificates</h3>
+      <button class="btn btn-danger" onclick="removeSection(this)">Delete</button>
+    </div>
+    <input placeholder="Certificate Name">
+    <input placeholder="Issuer">
+    <input type="date">
+  </div>
+
+  <!-- DECLARATION -->
+  <div class="section" draggable="true">
+    <div class="section-header">
+      <h3>Declaration</h3>
+      <button class="btn btn-danger" onclick="removeSection(this)">Delete</button>
+    </div>
+    <textarea placeholder="Declaration text"></textarea>
+  </div>
+
+  <div class="actions">
+    <button class="btn-outline btn" onclick="preview()">Overview</button>
+    <button class="btn" onclick="submitResume()">Submit Resume</button>
+  </div>
+
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+function removeSection(btn) {
+  btn.closest('.section').remove();
+  updateProgress();
+}
+
+function updateProgress() {
+  const inputs = document.querySelectorAll("input, textarea");
+  let filled = 0;
+  inputs.forEach(i => i.value && filled++);
+  const percent = Math.min(100, Math.round((filled / inputs.length) * 100));
+  document.getElementById("progressFill").style.width = percent + "%";
+}
+
+document.addEventListener("input", updateProgress);
+
+/* Drag reorder */
+let dragged;
+document.addEventListener("dragstart", e => dragged = e.target);
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => {
+  if (e.target.classList.contains("section")) {
+    e.target.before(dragged);
+  }
+});
+
+/* Submit */
+async function submitResume() {
+  const data = {};
+  document.querySelectorAll(".section").forEach((s, i) => {
+    data["section_" + i] = s.innerText;
+  });
+
+  const res = await fetch(`${API}/resumes`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${localStorage.token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      fullName: fullName.value,
+      email: email.value,
+      phone: phone.value,
+      data
+    })
+  });
+
+  if (res.ok) {
+    alert("Resume saved!");
+    window.location.href = "dashboard.html";
+  } else {
+    alert("Error saving resume");
+  }
+}
+
+function preview() {
+  alert("Overview feature ready (can convert to modal/PDF next)");
+}
+</script>
+
+</body>
+</html>

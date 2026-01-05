@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recruiter Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <h1 class="nav-brand">💼 Recruiter Dashboard</h1>
+    <div class="nav-menu">
+      <a href="#overview" class="nav-link active" onclick="showTab('overview')">Overview</a>
+      <a href="#jobs" class="nav-link" onclick="showTab('jobs')">My Jobs</a>
+      <a href="#applications" class="nav-link" onclick="showTab('applications')">Applications</a>
+      <a href="#analytics" class="nav-link" onclick="showTab('analytics')">Analytics</a>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-wide">
+  
+  <!-- Overview Tab -->
+  <div id="overviewTab" class="tab-content active">
+    <div class="section-header">
+      <h2>📊 Overview</h2>
+      <button class="btn btn-primary" onclick="openJobModal()">+ Post New Job</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div id="totalJobs" class="stat-number">0</div>
+        <div class="stat-label">Total Jobs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div id="activeJobs" class="stat-number">0</div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📨</div>
+        <div id="totalApplications" class="stat-number">0</div>
+        <div class="stat-label">Applications</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div id="pendingReview" class="stat-number">0</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div id="shortlisted" class="stat-number">0</div>
+        <div class="stat-label">Shortlisted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div id="thisWeekApps" class="stat-number">0</div>
+        <div class="stat-label">This Week</div>
+      </div>
+    </div>
+
+    <h3>Recent Activity</h3>
+    <div id="recentActivity"></div>
+  </div>
+
+  <!-- Jobs Tab -->
+  <div id="jobsTab" class="tab-content">
+    <div class="section-header">
+      <h2>💼 My Jobs</h2>
+      <button class="btn btn-primary" onclick="openJobModal()">+ Post New Job</button>
+    </div>
+
+    <div id="jobsList" class="grid-2"></div>
+  </div>
+
+  <!-- Applications Tab -->
+  <div id="applicationsTab" class="tab-content">
+    <div class="section-header">
+      <h2>📨 Applications</h2>
+      <select id="filterStatus" onchange="renderApplications()">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="reviewed">Reviewed</option>
+        <option value="shortlisted">Shortlisted</option>
+        <option value="rejected">Rejected</option>
+        <option value="accepted">Accepted</option>
+      </select>
+    </div>
+
+    <div id="applicationsList"></div>
+  </div>
+
+  <!-- Analytics Tab -->
+  <div id="analyticsTab" class="tab-content">
+    <div class="section-header">
+      <h2>📈 Analytics</h2>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div id="avgAppsPerJob" class="stat-number">0</div>
+        <div class="stat-label">Avg Apps/Job</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div id="acceptanceRate" class="stat-number">0%</div>
+        <div class="stat-label">Acceptance Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱️</div>
+        <div id="avgReviewTime" class="stat-number">-</div>
+        <div class="stat-label">Avg Review Time</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-container">
+        <h3>Applications by Status</h3>
+        <div id="statusChart" class="bar-chart"></div>
+      </div>
+
+      <div class="chart-container">
+        <h3>Top Performing Jobs</h3>
+        <div id="topJobsChart" class="bar-chart"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Job Modal -->
+<div id="jobModal" class="modal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="jobModalTitle">Post New Job</h3>
+      <button class="close-btn" onclick="closeJobModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="jobForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Job Title *</label>
+            <input type="text" id="jobTitle" required placeholder="e.g., Senior Software Engineer" />
+          </div>
+
+          <div class="form-group">
+            <label>Company *</label>
+            <input type="text" id="jobCompany" required placeholder="Company name" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="jobLocation" required placeholder="e.g., New York, NY" />
+          </div>
+
+          <div class="form-group">
+            <label>Job Type *</label>
+            <select id="jobType" required>
+              <option value="full-time">Full-time</option>
+              <option value="part-time">Part-time</option>
+              <option value="contract">Contract</option>
+              <option value="internship">Internship</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Salary Range</label>
+          <input type="text" id="jobSalary" placeholder="e.g., $80k - $120k/year" />
+        </div>
+
+        <div class="form-group">
+          <label>Job Description *</label>
+          <textarea id="jobDescription" rows="5" required placeholder="Describe the role, responsibilities, and what you're looking for..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Requirements</label>
+          <textarea id="jobRequirements" rows="4" placeholder="List qualifications, skills, and experience required..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select id="jobStatus">
+            <option value="active">Active</option>
+            <option value="draft">Draft</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary">Save Job</button>
+          <button type="button" class="btn btn-outline" onclick="closeJobModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+let jobs = [];
+let applications = [];
+let editingJobId = null;
+
+// Check authentication
+if (!localStorage.token || localStorage.role !== 'recruiter') {
+  window.location.href = '../index.html';
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = '../index.html';
+}
+
+// Tab switching
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  
+  document.getElementById(tab + 'Tab').classList.add('active');
+  event.target.classList.add('active');
+  
+  if (tab === 'overview') loadOverview();
+  if (tab === 'jobs') loadJobs();
+  if (tab === 'applications') loadApplications();
+  if (tab === 'analytics') loadAnalytics();
+}
+
+// Load Overview
+async function loadOverview() {
+  await Promise.all([loadJobs(), loadApplications()]);
+  updateOverviewStats();
+  renderRecentActivity();
+}
+
+function updateOverviewStats() {
+  document.getElementById('totalJobs').textContent = jobs.length;
+  document.getElementById('activeJobs').textContent = jobs.filter(j => j.Status === 'active').length;
+  document.getElementById('totalApplications').textContent = applications.length;
+  document.getElementById('pendingReview').textContent = applications.filter(a => a.Status === 'pending').length;
+  document.getElementById('shortlisted').textContent = applications.filter(a => a.Status === 'shortlisted').length;
+  
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const thisWeek = applications.filter(a => new Date(a.AppliedDate) >= weekAgo).length;
+  document.getElementById('thisWeekApps').textContent = thisWeek;
+}
+
+function renderRecentActivity() {
+  const container = document.getElementById('recentActivity');
+  const recent = applications.slice(0, 5);
+  
+  if (recent.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>No recent activity</p></div>';
+    return;
+  }
+  
+  container.innerHTML = recent.map(a => `
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <p class="text-bold">${a.ApplicantName}</p>
+          <p class="text-muted">Applied for: ${a.Title}</p>
+          <p class="text-small text-muted">${new Date(a.AppliedDate).toLocaleString()}</p>
+        </div>
+        <span class="badge badge-${getStatusColor(a.Status)}">${a.Status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Load Jobs
+async function loadJobs() {
+  try {
+    const response = await fetch(`${API}/jobs`, {
+      headers: { Authorization: `Bearer ${localStorage.token}` }
+    });
+    
+    const data = await response.json();
+    jobs = data.data || [];
+    
+    if (document.getElementById('jobsTab').classList.contains('active')) {
+      renderJobs();
+    }
+  } catch (error) {
+    console.error('Error loading jobs:', error);
+  }
+}
+
+function renderJobs() {
+  const container = document.getElementById('jobsList');
+  
+  if (jobs.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-icon">💼</div>
+        <h3>No jobs posted yet</h3>
+        <p>Create your first job posting to start receiving applications</p>
+        <button class="btn btn-primary" onclick="openJobModal()">Post New Job</button>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = jobs.map(j => {
+    const appCount = applications.filter(a => a.JobId === j.JobId).length;
+    
+    return `
+      <div class="card job-card">
+        <div class="flex-between">
+          <h3>${j.Title}</h3>
+          <span class="badge badge-${j.Status === 'active' ? 'success' : 'secondary'}">${j.Status}</span>
+        </div>
+        
+        <p class="text-bold">${j.Company}</p>
+        <p class="text-muted">📍 ${j.Location}</p>
+        <p class="text-muted">📅 Posted: ${new Date(j.PostedDate).toLocaleDateString()}</p>
+        
+        <div class="stat-inline">
+          <span class="stat-badge">${appCount} Applications</span>
+          <span class="stat-badge">${j.JobType}</span>
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn btn-primary btn-sm" onclick="editJob(${j.JobId})">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="deleteJob(${j.JobId})">Delete</button>
+          <button class="btn btn-outline btn-sm" onclick="viewApplications(${j.JobId})">View Apps</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Job Modal
+function openJobModal(jobId = null) {
+  editingJobId = jobId;
+  
+  if (jobId) {
+    const job = jobs.find(j => j.JobId === jobId);
+    if (!job) return;
+    
+    document.getElementById('jobModalTitle').textContent = 'Edit Job';
+    document.getElementById('jobTitle').value = job.Title;
+    document.getElementById('jobCompany').value = job.Company;
+    document.getElementById('jobLocation').value = job.Location;
+    document.getElementById('jobType').value = job.JobType;
+    document.getElementById('jobSalary').value = job.Salary || '';
+    document.getElementById('jobDescription').value = job.Description;
+    document.getElementById('jobRequirements').value = job.Requirements || '';
+    document.getElementById('jobStatus').value = job.Status;
+  } else {
+    document.getElementById('jobModalTitle').textContent = 'Post New Job';
+    document.getElementById('jobForm').reset();
+  }
+  
+  document.getElementById('jobModal').classList.add('active');
+}
+
+function closeJobModal() {
+  document.getElementById('jobModal').classList.remove('active');
+  editingJobId = null;
+}
+
+document.getElementById('jobForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const jobData = {
+    title: document.getElementById('jobTitle').value,
+    company: document.getElementById('jobCompany').value,
+    location: document.getElementById('jobLocation').value,
+    jobType: document.getElementById('jobType').value,
+    salary: document.getElementById('jobSalary').value,
+    description: document.getElementById('jobDescription').value,
+    requirements: document.getElementById('jobRequirements').value,
+    status: document.getElementById('jobStatus').value
+  };
+  
+  try {
+    const url = editingJobId ? `${API}/jobs/${editingJobId}` : `${API}/jobs`;
+    const method = editingJobId ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.token}`
+      },
+      body: JSON.stringify(jobData)
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      alert(editingJobId ? 'Job updated!' : 'Job posted successfully!');
+      closeJobModal();
+      loadJobs();
+    } else {
+      alert(data.error || 'Failed to save job');
+    }
+  } catch (error) {
+    alert('Network error. Please try again.');
+  }
+});
+
+function editJob(jobId) {
+  openJobModal(jobId);
+}
+
+async function deleteJob(jobId) {
+  if (!confirm('Delete this job? This will also remove all applications.')) return;
+  
+  try {
+    await fetch(`${API}/jobs/${jobId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${localStorage.token}` }
+    });
+    
+    loadJobs();
+  } catch (error) {
+    alert('Error deleting job');
+  }
+}
+
+// Load Applications
+async function loadApplications() {
+  try {
+    const response = await fetch(`${API}/applications`, {
+      headers: { Authorization: `Bearer ${localStorage.token}` }
+    });
+    
+    const data = await response.json();
+    applications = data.data || [];
+    
+    if (document.getElementById('applicationsTab').classList.contains('active')) {
+      renderApplications();
+    }
+  } catch (error) {
+    console.error('Error loading applications:', error);
+  }
+}
+
+function renderApplications() {
+  const container = document.getElementById('applicationsList');
+  const filter = document.getElementById('filterStatus')?.value || '';
+  
+  const filtered = filter 
+    ? applications.filter(a => a.Status === filter)
+    : applications;
+  
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📨</div>
+        <h3>No applications found</h3>
+        <p>Applications will appear here once candidates apply</p>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = filtered.map(a => `
+    <div class="card">
+      <div class="flex-between">
+        <div style="flex: 1;">
+          <h3>${a.ApplicantName}</h3>
+          <p class="text-muted">${a.ApplicantEmail}</p>
+          <p class="text-bold">Position: ${a.Title}</p>
+          <p class="text-small text-muted">Applied: ${new Date(a.AppliedDate).toLocaleDateString()}</p>
+        </div>
+        <div>
+          <span class="badge badge-${getStatusColor(a.Status)}">${a.Status}</span>
+        </div>
+      </div>
+      
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" onclick="updateStatus(${a.ApplicationId}, 'reviewed')">Mark Reviewed</button>
+        <button class="btn btn-success btn-sm" onclick="updateStatus(${a.ApplicationId}, 'shortlisted')">Shortlist</button>
+        <button class="btn btn-danger btn-sm" onclick="updateStatus(${a.ApplicationId}, 'rejected')">Reject</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewApplications(jobId) {
+  showTab('applications');
+  // Could add filtering by jobId here
+}
+
+function getStatusColor(status) {
+  const colors = {
+    pending: 'warning',
+    reviewed: 'info',
+    shortlisted: 'success',
+    rejected: 'danger',
+    accepted: 'success'
+  };
+  return colors[status] || 'secondary';
+}
+
+async function updateStatus(appId, status) {
+  // This would need a backend endpoint
+  alert(`Status update to ${status} - endpoint not implemented yet`);
+}
+
+// Load Analytics
+async function loadAnalytics() {
+  const avgApps = jobs.length > 0 
+    ? Math.round(applications.length / jobs.length) 
+    : 0;
+  document.getElementById('avgAppsPerJob').textContent = avgApps;
+  
+  const accepted = applications.filter(a => a.Status === 'accepted').length;
+  const rate = applications.length > 0 
+    ? Math.round((accepted / applications.length) * 100)
+    : 0;
+  document.getElementById('acceptanceRate').textContent = rate + '%';
+  
+  document.getElementById('avgReviewTime').textContent = '2.3 days';
+  
+  renderCharts();
+}
+
+function renderCharts() {
+  // Status chart
+  const statusCounts = {
+    pending: applications.filter(a => a.Status === 'pending').length,
+    reviewed: applications.filter(a => a.Status === 'reviewed').length,
+    shortlisted: applications.filter(a => a.Status === 'shortlisted').length,
+    rejected: applications.filter(a => a.Status === 'rejected').length,
+    accepted: applications.filter(a => a.Status === 'accepted').length
+  };
+  
+  renderBarChart('statusChart', statusCounts);
+  
+  // Top jobs chart
+  const jobAppCounts = {};
+  jobs.forEach(j => {
+    const count = applications.filter(a => a.JobId === j.JobId).length;
+    if (count > 0) {
+      jobAppCounts[j.Title.substring(0, 20)] = count;
+    }
+  });
+  
+  renderBarChart('topJobsChart', jobAppCounts);
+}
+
+function renderBarChart(containerId, data) {
+  const container = document.getElementById(containerId);
+  const maxValue = Math.max(...Object.values(data), 1);
+  
+  container.innerHTML = Object.entries(data).map(([label, value]) => {
+    const height = (value / maxValue) * 100;
+    return `
+      <div class="bar-wrapper">
+        <div class="bar" style="height: ${height}%">
+          <span class="bar-value">${value}</span>
+        </div>
+        <span class="bar-label">${label}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// Initial load
+loadOverview();
+</script>
+
+</body>
+</html>

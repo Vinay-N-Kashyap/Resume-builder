@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resume & Job Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, hsl(123, 62%, 70%) 0%, #96ffad 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 3rem;
+      max-width: 450px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #6ac0a6;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6ac0a6;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      color: #6ac0a6;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6ac0a6 0%, #6ab6c0 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #6ac0a6;
+      border: 2px solid #6ac0a6;
+      margin-top: 0.75rem;
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .toggle-text {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .toggle-text a {
+      color: #6ac0a6;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-text a:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      padding: 0.875rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 2rem;
+      }
+      
+      h1 {
+        font-size: 1.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🚀 Welcome</h1>
+  <p class="subtitle">Resume Builder & Job Portal</p>
+
+  <div id="alertBox"></div>
+
+  <!-- Login Form -->
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" required placeholder="your@email.com" />
+    </div>
+
+    <div class="form-group">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" required placeholder="••••••••" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <span id="loginBtnText">Sign In</span>
+    </button>
+
+    <div class="toggle-text">
+      Don't have an account? <a onclick="toggleForm()">Create one</a>
+    </div>
+  </form>
+
+  <!-- Register Form -->
+  <form id="registerForm" class="hidden">
+    <div class="form-group">
+      <label for="regName">Full Name</label>
+      <input type="text" id="regName" required placeholder="John Doe" />
+    </div>
+
+    <div class="form-group">
+      <label for="regEmail">Email</label>
+      <input type="email" id="regEmail" required placeholder="your@email.com" />
+    </div>
+
+    <div class="form-group">
+      <label for="regPhone">Phone</label>
+      <input type="tel" id="regPhone" placeholder="+1 234 567 8900" />
+    </div>
+
+    <div class="form-group">
+      <label for="regRole">I am a...</label>
+      <select id="regRole" required>
+        <option value="candidate">Candidate (Looking for jobs)</option>
+        <option value="recruiter">Recruiter (Hiring talent)</option>
+        <option value="admin">Admin (System Administrator)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="regPassword">Password</label>
+      <input type="password" id="regPassword" required placeholder="••••••••" minlength="6" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <span id="regBtnText">Create Account</span>
+    </button>
+
+    <div class="toggle-text">
+      Already have an account? <a onclick="toggleForm()">Sign in</a>
+    </div>
+  </form>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+// Check if already logged in
+if (localStorage.token && localStorage.role) {
+  redirectToDashboard(localStorage.role);
+}
+
+// Toggle between login and register
+function toggleForm() {
+  document.getElementById('loginForm').classList.toggle('hidden');
+  document.getElementById('registerForm').classList.toggle('hidden');
+  clearAlert();
+}
+
+// Show alert
+function showAlert(message, type = 'error') {
+  const alertBox = document.getElementById('alertBox');
+  alertBox.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+}
+
+// Clear alert
+function clearAlert() {
+  document.getElementById('alertBox').innerHTML = '';
+}
+
+// Redirect based on role
+function redirectToDashboard(role) {
+  switch(role) {
+    case 'admin':
+      window.location.href = 'admin/dashboard.html';
+      break;
+    case 'recruiter':
+      window.location.href = 'recruiter/dashboard.html';
+      break;
+    case 'candidate':
+      window.location.href = 'candidate/dashboard.html';
+      break;
+    default:
+      window.location.href = 'candidate/dashboard.html';
+  }
+}
+
+// Login
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearAlert();
+  
+  const btn = document.getElementById('loginBtnText');
+  btn.innerHTML = '<span class="loading"></span>';
+  
+  try {
+    const response = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      localStorage.token = data.token;
+      localStorage.role = data.role;
+      showAlert('Login successful! Redirecting...', 'success');
+      setTimeout(() => redirectToDashboard(data.role), 1000);
+    } else {
+      showAlert(data.error || 'Login failed');
+      btn.textContent = 'Sign In';
+    }
+  } catch (error) {
+    showAlert('Network error. Please try again.');
+    btn.textContent = 'Sign In';
+  }
+});
+
+// Register
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearAlert();
+  
+  const btn = document.getElementById('regBtnText');
+  btn.innerHTML = '<span class="loading"></span>';
+  
+  try {
+    const response = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        phone: document.getElementById('regPhone').value,
+        role: document.getElementById('regRole').value,
+        password: document.getElementById('regPassword').value
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      localStorage.token = data.token;
+      localStorage.role = data.role;
+      showAlert('Account created! Redirecting...', 'success');
+      setTimeout(() => redirectToDashboard(data.role), 1000);
+    } else {
+      showAlert(data.error || 'Registration failed');
+      btn.textContent = 'Create Account';
+    }
+  } catch (error) {
+    showAlert('Network error. Please try again.');
+    btn.textContent = 'Create Account';
+  }
+});
+</script>
+
+</body>
+</html>
